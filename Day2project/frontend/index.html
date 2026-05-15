@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Intelligence Hub | SOC</title>
+    <link rel="stylesheet" href="static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-text">FRAUD<span>SENTINEL</span></span>
+            </div>
+            <nav>
+                <div class="nav-item active" id="nav-overview">
+                    <i class="icon">📊</i> Executive Overview
+                </div>
+                <div class="nav-item" id="nav-fraud">
+                    <i class="icon">🛡️</i> AI Fraud Sentinel
+                </div>
+                <div class="nav-item" id="nav-offers">
+                    <i class="icon">🎁</i> InstaOffer Engine
+                </div>
+                <div class="nav-item" id="nav-kyc">
+                    <i class="icon">🔍</i> KYC & Insights
+                </div>
+                <div class="nav-item" id="nav-stats">
+                    <i class="icon">📈</i> System Stats
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <p>Status: <span class="status-online">● Online</span></p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <header>
+                <h1>Banking Intelligence Dashboard</h1>
+                <div class="user-profile">
+                    <span>Admin Panel v2.0</span>
+                </div>
+            </header>
+
+            <!-- Executive Dashboard View -->
+            <div class="dashboard-view active" id="view-overview">
+                <!-- KPI Strip -->
+                <div class="kpi-strip">
+                    <div class="card stat-card">
+                        <h3>Total Processed Vol</h3>
+                        <div class="stat-value" id="kpi-volume">$0</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Avg Ticket Size</h3>
+                        <div class="stat-value" id="kpi-avg">$0</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Detection Rate</h3>
+                        <div class="stat-value" id="kpi-rate">0%</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 2rem;">
+                    <section class="card chart-card">
+                        <div class="card-header"><h2>Fraud Trend (Live)</h2></div>
+                        <canvas id="fraudRateChart"></canvas>
+                    </section>
+                    <section class="card chart-card">
+                        <div class="card-header"><h2>Volume Distribution</h2></div>
+                        <canvas id="volumeChart"></canvas>
+                    </section>
+                    <aside class="analytics-pane">
+                        <div class="card chart-card">
+                            <h3>Fraud vs Legitimate</h3>
+                            <canvas id="fraudChart"></canvas>
+                        </div>
+                    </aside>
+                </div>
+
+                <div class="dashboard-grid" style="grid-template-columns: 1fr; margin-top: 1rem;">
+                    <section class="card chart-card">
+                        <div class="card-header"><h2>Threat Matrix: Region vs Category</h2></div>
+                        <div class="heatmap-matrix-wrapper">
+                            <div class="matrix-y-labels" id="matrix-y"></div>
+                            <div class="matrix-grid-area">
+                                <div class="matrix-x-labels" id="matrix-x"></div>
+                                <div id="heatmap-grid" class="heatmap-matrix">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- AI Fraud Sentinel View -->
+            <div class="dashboard-view" id="view-fraud" style="display: none;">
+                <div class="dashboard-grid" style="grid-template-columns: 1fr 300px;">
+                    <section class="card transaction-monitor">
+                        <div class="card-header">
+                            <h2>Live Transaction Stream</h2>
+                            <button id="run-simulation" class="btn-primary">Run Simulation</button>
+                        </div>
+                        <div class="transaction-list" id="transaction-stream">
+                            <div class="empty-state">Click 'Run Simulation' to start processing transactions...</div>
+                        </div>
+                    </section>
+
+                    <aside class="analytics-pane">
+                        <div class="card stat-card">
+                            <h3>Detection Latency</h3>
+                            <div class="stat-value" id="latency-val">-- ms</div>
+                            <div class="stat-desc">Target: < 200ms</div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- InstaOffer Engine View -->
+            <div class="dashboard-view" id="view-offers" style="display: none;">
+                <div class="dashboard-grid">
+                    <section class="card chart-card" style="height: 500px;">
+                        <div class="card-header"><h2>Customer Segments (PCA)</h2></div>
+                        <canvas id="pcaChart"></canvas>
+                    </section>
+
+                    <aside class="analytics-pane">
+                        <div class="card offer-card">
+                            <h3>Last InstaOffer</h3>
+                            <div class="offer-display" id="offer-display">
+                                <p class="placeholder">Awaiting next customer...</p>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- KYC & Insights View -->
+            <div class="dashboard-view" id="view-kyc" style="display: none;">
+                <div class="kpi-strip">
+                    <div class="card stat-card">
+                        <h3>Identity Verified</h3>
+                        <div class="stat-value" id="kpi-id-rate">100%</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>PEP Matches</h3>
+                        <div class="stat-value" id="kpi-pep">0</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Sanctions Hits</h3>
+                        <div class="stat-value alert-text" id="kpi-sanctions" style="color: #ff2a2a;">0</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid" style="grid-template-columns: 2fr 1fr;">
+                    <section class="card transaction-monitor">
+                        <div class="card-header">
+                            <h2>Live KYC Alerts</h2>
+                        </div>
+                        <div class="transaction-list" id="kyc-stream">
+                            <!-- Initial Mock Example -->
+                            <div class="tx-item fraud">
+                                <div class="tx-info">
+                                    <h4>ID: TX-999999</h4>
+                                    <div class="amt" style="font-size: 1.1rem; color: #ff2a2a;">❌ Identity Verification Failed</div>
+                                    <div class="tx-detail" style="color: #ff2a2a;">Risk Score: 98/100 | Region: Global Watchlist</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <aside class="analytics-pane">
+                        <div class="card offer-card">
+                            <h3>Session Insights Report</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px;">Download complete session transaction history with Fraud and KYC decisions.</p>
+                            <button id="export-csv" class="btn-primary" style="width: 100%;">Generate Report (CSV)</button>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- System Stats View -->
+            <div class="dashboard-view" id="view-stats" style="display: none;">
+                <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+                    <section class="card">
+                        <div class="card-header"><h2>System Statistics Overview</h2></div>
+                        <div id="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                            <!-- Stats injected via JS -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="static/app.js"></script>
+</body>
+</html>

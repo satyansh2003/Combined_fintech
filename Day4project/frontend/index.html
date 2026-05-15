@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Dashboard | AML & Sentiment Intelligence</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h2>RiskIntel</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard-view">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-target="aml-view">
+                    <span class="icon">🛡️</span>
+                    <span>AML Alerts</span>
+                </a>
+                <a href="#" class="nav-item" data-target="sentiment-view">
+                    <span class="icon">🧠</span>
+                    <span>Sentiment AI</span>
+                </a>
+                <a href="#" class="nav-item" data-target="settings-view">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">SA</div>
+                    <div class="user-info">
+                        <p class="name">Sys Admin</p>
+                        <p class="role">Compliance Officer</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="header-text">
+                    <h1>Risk Dashboard, AML & Sentiment Intelligence</h1>
+                    <p class="subtitle">Comply, Monitor, and Stay Ahead of the Market.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" id="btn-generate-report">Generate Report</button>
+                    <div class="notification-bell" id="btn-notifications">
+                        🔔 <span class="badge" id="alert-badge">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="dashboard-view" class="view-section active">
+                <div class="dashboard-grid">
+                    <!-- KPI Cards -->
+                    <div class="kpi-card">
+                        <div class="kpi-header">Active AML Alerts</div>
+                        <div class="kpi-value" id="kpi-alerts">--</div>
+                        <div class="kpi-trend negative">↑ 12% vs last week</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Overall Risk Score</div>
+                        <div class="kpi-value" id="kpi-risk">--</div>
+                        <div class="kpi-trend positive">↓ 0.5 vs last week</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">AML Flags Triggered</div>
+                        <div class="kpi-value" id="kpi-flags">--</div>
+                        <div class="kpi-trend negative">↑ 4% vs last week</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Market Sentiment</div>
+                        <div class="kpi-value sentiment-value" id="kpi-sentiment">--</div>
+                        <div class="kpi-trend neutral">Based on NLP Analysis</div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="chart-container sentiment-chart">
+                        <div class="chart-header">
+                            <h3>7-Day Sentiment Trend</h3>
+                        </div>
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+
+                    <!-- Table Section -->
+                    <div class="table-container aml-table">
+                        <div class="table-header">
+                            <h3>Recent AML Activities</h3>
+                            <button class="btn-secondary" id="btn-view-all-aml">View All</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Risk Level</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="aml-table-body">
+                                    <!-- Data populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New views -->
+            <div id="aml-view" class="view-section hidden">
+                <h2>AML Alerts Manager</h2>
+                <p style="color:var(--text-secondary); margin-top:0.5rem;">Review and manage flagged transactions.</p>
+                <div class="table-container aml-table" style="margin-top: 1.5rem">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Risk Level</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aml-full-table-body">
+                                <!-- Data populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sentiment-view" class="view-section hidden">
+                <h2>Sentiment AI Hub</h2>
+                <p style="color:var(--text-secondary); margin-top:0.5rem;">Deep-dive NLP analysis of real-time market sentiment.</p>
+                <div class="dashboard-grid" style="margin-top: 1.5rem">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Positive Sentiments Analyzed</div>
+                        <div class="kpi-value" style="color:var(--accent-green)">8,432</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Negative Sentiments Analyzed</div>
+                        <div class="kpi-value" style="color:var(--accent-red)">1,120</div>
+                    </div>
+                    <div class="chart-container sentiment-chart" style="grid-column: span 4; height: 300px;">
+                        <h3 style="margin-bottom:1rem;">Top Entities Monitored</h3>
+                        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                            <span class="status-tag tag-high">HDFC Bank (-2.1%)</span>
+                            <span class="status-tag tag-low">Market Trends (+5.4%)</span>
+                            <span class="status-tag tag-medium">Crypto Regulations (0.0%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-view" class="view-section hidden">
+                <h2>Settings</h2>
+                <p style="color:var(--text-secondary); margin-top:0.5rem;">Configure your risk dashboard preferences.</p>
+                <div class="kpi-card" style="margin-top: 1.5rem; max-width: 500px;">
+                    <h3>UI Preferences</h3>
+                    <div style="margin-top:1.5rem; display:flex; justify-content:space-between; align-items:center;">
+                        <span>High Contrast Mode</span>
+                        <button class="btn-secondary" id="btn-toggle-theme">Toggle</button>
+                    </div>
+                    <div style="margin-top:1.5rem; display:flex; justify-content:space-between; align-items:center;">
+                        <span>Notification Sounds</span>
+                        <button class="btn-secondary" id="btn-toggle-sound">Enable</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

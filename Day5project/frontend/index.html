@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsurTech Intelligence | Enterprise Risk Platform</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body class="dark-theme">
+    
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="brand">
+            <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <span class="brand-text">Aegis <span>Risk OS</span></span>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item active" data-target="view-risk">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Price Risk Analytics</span>
+            </li>
+            <li class="nav-item" data-target="view-integration">
+                <i class="fa-solid fa-network-wired"></i>
+                <span>Integration Hub</span>
+            </li>
+            <li class="nav-item highlight-nav" data-target="view-board">
+                <i class="fa-solid fa-presentation-screen"></i>
+                <span>Board Presentation</span>
+            </li>
+        </ul>
+        
+        <div class="user-profile">
+            <div class="avatar">
+                <img src="https://ui-avatars.com/api/?name=Chief+Risk+Officer&background=0D8ABC&color=fff" alt="User">
+            </div>
+            <div class="user-info">
+                <span class="user-name">Sarah Jenkins</span>
+                <span class="user-role">Chief Risk Officer</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+        
+        <!-- Header -->
+        <header class="topbar">
+            <div class="search-bar">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" placeholder="Search portfolios, models, or integration logs...">
+            </div>
+            <div class="topbar-actions">
+                <button class="action-btn"><i class="fa-solid fa-bell"></i><span class="badge">3</span></button>
+                <button class="action-btn"><i class="fa-solid fa-gear"></i></button>
+                <button class="primary-btn"><i class="fa-solid fa-download"></i> Export Report</button>
+            </div>
+        </header>
+
+        <!-- View: Price Risk Analytics -->
+        <section id="view-risk" class="view-section active-view">
+            <div class="section-header">
+                <div>
+                    <h2>Price Risk Intelligence</h2>
+                    <p>Real-time analysis of premium pricing vs. expected loss probability.</p>
+                </div>
+                <div class="date-filter">
+                    <select>
+                        <option>Last 6 Months</option>
+                        <option>YTD</option>
+                        <option>1 Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="dashboard-grid risk-grid">
+                <!-- Chart: Loss Ratios -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3>Loss Ratio Trends</h3>
+                        <span class="status-indicator status-warning">Monitoring</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lossRatioChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart: Premium vs Expected Loss -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3>Premium vs Expected Loss</h3>
+                        <span class="status-indicator status-healthy">Optimal</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="premiumLossChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart: Risk Distribution -->
+                <div class="card glass-card span-half">
+                    <div class="card-header">
+                        <h3>Portfolio Risk Distribution</h3>
+                    </div>
+                    <div class="chart-container donut-container">
+                        <canvas id="riskDistChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Quick Insights -->
+                <div class="card glass-card span-half">
+                    <div class="card-header">
+                        <h3>AI Predictive Insights</h3>
+                    </div>
+                    <ul class="insights-list">
+                        <li>
+                            <div class="insight-icon risk-high"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="insight-content">
+                                <h4>Commercial Auto Risk Surge</h4>
+                                <p>Projected 4.2% increase in expected loss for Q3 based on macroeconomic factors.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="insight-icon risk-low"><i class="fa-solid fa-check-double"></i></div>
+                            <div class="insight-content">
+                                <h4>Property Pricing Optimal</h4>
+                                <p>Recent pricing adjustments in coastal regions have stabilized the loss ratio at 68%.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Integration Hub -->
+        <section id="view-integration" class="view-section hidden-view">
+            <div class="section-header">
+                <div>
+                    <h2>Integration Hub</h2>
+                    <p>System health, API latencies, and data pipeline throughput.</p>
+                </div>
+                <button class="secondary-btn"><i class="fa-solid fa-rotate"></i> Refresh Sync</button>
+            </div>
+
+            <div class="kpi-row">
+                <div class="kpi-card glass-card">
+                    <div class="kpi-title">Overall System Health</div>
+                    <div class="kpi-value" id="int-health">--%</div>
+                    <div class="kpi-trend positive"><i class="fa-solid fa-arrow-up"></i> 1.2% from yesterday</div>
+                </div>
+                <div class="kpi-card glass-card">
+                    <div class="kpi-title">Active Pipelines</div>
+                    <div class="kpi-value" id="int-pipelines">--</div>
+                    <div class="kpi-trend neutral">Stable</div>
+                </div>
+                <div class="kpi-card glass-card">
+                    <div class="kpi-title">Failed Sync Events (24h)</div>
+                    <div class="kpi-value warning-text" id="int-failed">--</div>
+                    <div class="kpi-trend negative"><i class="fa-solid fa-arrow-up"></i> Requires attention</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid integration-grid">
+                <div class="card glass-card span-full">
+                    <div class="card-header">
+                        <h3>Connected Systems Status</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>System Name</th>
+                                    <th>Status</th>
+                                    <th>Latency</th>
+                                    <th>Uptime (30d)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="systems-table-body">
+                                <!-- Populated by JS -->
+                                <tr><td colspan="5" style="text-align: center;">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card glass-card span-full">
+                    <div class="card-header">
+                        <h3>Data Sync Throughput</h3>
+                    </div>
+                    <div class="chart-container throughput-container">
+                        <canvas id="throughputChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Board Presentation -->
+        <section id="view-board" class="view-section hidden-view">
+            <div class="section-header presentation-mode">
+                <div>
+                    <h2>Executive Board Summary</h2>
+                    <p>Q2 2026 Strategic Performance & InsurTech ROI</p>
+                </div>
+                <button class="primary-btn pulse-anim" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> Generate Board PDF</button>
+            </div>
+
+            <div class="board-grid">
+                <!-- Top KPIs -->
+                <div class="board-kpi-container">
+                    <div class="board-kpi glass-card premium-border">
+                        <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                        <div class="kpi-data">
+                            <h4>Total GWP</h4>
+                            <h2 id="board-gwp">--</h2>
+                            <span class="trend positive" id="board-gwp-trend">--</span>
+                        </div>
+                    </div>
+                    <div class="board-kpi glass-card premium-border">
+                        <div class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                        <div class="kpi-data">
+                            <h4>Combined Ratio</h4>
+                            <h2 id="board-ratio">--</h2>
+                            <span class="trend positive" id="board-ratio-trend">--</span>
+                        </div>
+                    </div>
+                    <div class="board-kpi glass-card premium-border">
+                        <div class="kpi-icon"><i class="fa-solid fa-users-viewfinder"></i></div>
+                        <div class="kpi-data">
+                            <h4>Customer Retention</h4>
+                            <h2 id="board-retention">--</h2>
+                            <span class="trend positive" id="board-retention-trend">--</span>
+                        </div>
+                    </div>
+                    <div class="board-kpi glass-card premium-border highlight-border">
+                        <div class="kpi-icon"><i class="fa-solid fa-robot"></i></div>
+                        <div class="kpi-data">
+                            <h4>AI Risk Savings</h4>
+                            <h2 id="board-savings" class="accent-text">--</h2>
+                            <span class="trend positive" id="board-savings-trend">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Executive Insights -->
+                <div class="card glass-card span-full presentation-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-lightbulb"></i> Strategic Key Takeaways</h3>
+                    </div>
+                    <ul class="executive-insights" id="board-insights">
+                        <!-- Populated by JS -->
+                        <li>Loading insights...</li>
+                    </ul>
+                </div>
+                
+                <!-- Simplified Charts for Presentation -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3>Loss Ratio Evolution</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="boardLossChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3>ROI on Data Integrations</h3>
+                    </div>
+                    <div class="roi-visual">
+                        <div class="roi-metric">
+                            <span class="roi-value">3.2x</span>
+                            <span class="roi-label">Return on Telematics Investment</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 85%;"></div>
+                        </div>
+                        <p class="roi-desc">Real-time data feeds have successfully priced out bottom 15% of high-risk applicants.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="static/app.js"></script>
+</body>
+</html>

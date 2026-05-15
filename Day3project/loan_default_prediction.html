@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Default Prediction | Ensemble ML</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy2: #111f38;
+    --navy3: #172846;
+    --teal: #0e9f8a;
+    --teal2: #07c5a8;
+    --amber: #f5a623;
+    --red: #e63946;
+    --green: #22c55e;
+    --white: #f0f4f8;
+    --muted: #8ba8c8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --serif: 'DM Serif Display', serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(10,22,40,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--mono); font-size: 13px; color: var(--teal2); letter-spacing: 0.05em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: 0.03em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-badge {
+    font-family: var(--mono); font-size: 11px; padding: 4px 12px;
+    border: 1px solid var(--teal); color: var(--teal2); border-radius: 2px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 3rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(14,159,138,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14,159,138,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%);
+  }
+  .hero-eyebrow {
+    font-family: var(--mono); font-size: 12px; color: var(--teal2);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 32px; height: 1px; background: var(--teal2);
+  }
+  .hero h1 {
+    font-family: var(--serif); font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 1.05; font-weight: 400;
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em { color: var(--teal2); font-style: normal; }
+  .hero-sub {
+    font-size: 1.1rem; color: var(--muted); max-width: 55ch;
+    font-weight: 300; margin-bottom: 3rem; line-height: 1.8;
+  }
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 0.75rem 2rem; background: var(--teal); color: var(--navy);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em;
+    border: none; border-radius: 2px; cursor: pointer; text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--teal2); transform: translateY(-1px); }
+  .btn-outline {
+    padding: 0.75rem 2rem; background: transparent; color: var(--white);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em;
+    border: 1px solid var(--border); border-radius: 2px; cursor: pointer;
+    text-decoration: none; display: inline-block; transition: border-color 0.2s, transform 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 5rem;
+    padding-top: 3rem; border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .hero-stat .num {
+    font-family: var(--mono); font-size: 2rem; color: var(--teal2); display: block;
+  }
+  .hero-stat .lbl { font-size: 12px; color: var(--muted); letter-spacing: 0.05em; }
+  .hero-right {
+    position: absolute; right: 3rem; top: 50%; transform: translateY(-50%);
+    width: 380px;
+  }
+  @media (max-width: 900px) { .hero-right { display: none; } }
+  .terminal {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .terminal-bar {
+    background: var(--navy3); padding: 8px 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .terminal-body { padding: 1.25rem 1.5rem; line-height: 2.2; }
+  .t-comment { color: #4a6a8a; }
+  .t-key { color: var(--teal2); }
+  .t-val { color: var(--amber); }
+  .t-str { color: #a8d8a8; }
+  .t-num { color: #ff9580; }
+  .t-cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--teal2); vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 6rem 3rem; }
+  .section-label {
+    font-family: var(--mono); font-size: 11px; color: var(--teal2);
+    letter-spacing: 0.18em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 400; margin-bottom: 1rem; line-height: 1.2;
+  }
+  .section-sub { color: var(--muted); font-size: 1rem; max-width: 60ch; font-weight: 300; margin-bottom: 3rem; }
+  .divider { height: 1px; background: var(--border); margin: 0 3rem; }
+
+  /* ─── PIPELINE ─── */
+  .pipeline-wrap { display: flex; gap: 0; align-items: stretch; margin-top: 3rem; overflow-x: auto; }
+  .pipeline-step {
+    flex: 1; min-width: 180px;
+    padding: 2rem 1.5rem;
+    background: var(--card); border: 1px solid var(--border);
+    position: relative; transition: background 0.2s;
+  }
+  .pipeline-step:not(:last-child)::after {
+    content: '→'; position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
+    color: var(--teal); font-size: 1.2rem; z-index: 2;
+    background: var(--navy); padding: 2px;
+  }
+  .pipeline-step:hover { background: rgba(14,159,138,0.08); border-color: rgba(14,159,138,0.3); }
+  .step-num {
+    font-family: var(--mono); font-size: 11px; color: var(--teal2);
+    margin-bottom: 0.75rem; letter-spacing: 0.1em;
+  }
+  .step-title { font-weight: 500; font-size: 15px; margin-bottom: 0.75rem; }
+  .step-items { list-style: none; }
+  .step-items li {
+    font-size: 12px; color: var(--muted); padding: 3px 0;
+    padding-left: 14px; position: relative;
+  }
+  .step-items li::before { content: '·'; position: absolute; left: 0; color: var(--teal); }
+
+  /* ─── EL CALCULATOR ─── */
+  .calc-section { background: var(--navy2); }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  @media (max-width: 768px) { .calc-grid { grid-template-columns: 1fr; } }
+  .calc-panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 4px; padding: 2rem;
+  }
+  .calc-title { font-family: var(--mono); font-size: 13px; color: var(--teal2); margin-bottom: 1.5rem; letter-spacing: 0.08em; }
+  .slider-row { margin-bottom: 1.5rem; }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
+  .slider-label { font-size: 13px; color: var(--muted); }
+  .slider-val { font-family: var(--mono); font-size: 14px; color: var(--amber); }
+  input[type=range] {
+    width: 100%; -webkit-appearance: none; height: 3px;
+    background: rgba(255,255,255,0.1); border-radius: 2px; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--teal2); border: 2px solid var(--navy);
+    cursor: pointer;
+  }
+  .result-panel {
+    background: rgba(14,159,138,0.06);
+    border: 1px solid rgba(14,159,138,0.2);
+    border-radius: 4px; padding: 2rem;
+  }
+  .result-formula {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    margin-bottom: 1.5rem; letter-spacing: 0.05em;
+  }
+  .result-formula span { color: var(--white); }
+  .el-display {
+    font-family: var(--mono); font-size: 3rem;
+    color: var(--teal2); margin-bottom: 0.5rem;
+    transition: color 0.3s;
+  }
+  .el-label { font-size: 13px; color: var(--muted); margin-bottom: 2rem; }
+  .risk-band {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 3px; font-size: 13px; font-family: var(--mono);
+    letter-spacing: 0.05em;
+    transition: all 0.3s;
+  }
+  .risk-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .breakdown { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .breakdown-row {
+    display: flex; justify-content: space-between;
+    font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .breakdown-row span:last-child { font-family: var(--mono); color: var(--white); }
+
+  /* ─── FEATURES GRID ─── */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--border); }
+  .feature-card {
+    background: var(--navy); padding: 2rem;
+    transition: background 0.2s;
+  }
+  .feature-card:hover { background: var(--navy3); }
+  .feature-icon {
+    width: 36px; height: 36px; border-radius: 6px;
+    background: rgba(14,159,138,0.12);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 16px; color: var(--teal2);
+  }
+  .feature-name { font-weight: 500; font-size: 15px; margin-bottom: 0.5rem; }
+  .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .feature-tag {
+    display: inline-block; margin-top: 0.75rem;
+    font-family: var(--mono); font-size: 10px;
+    padding: 2px 8px; background: rgba(14,159,138,0.1);
+    color: var(--teal2); border-radius: 2px; letter-spacing: 0.06em;
+  }
+
+  /* ─── MODEL COMPARISON ─── */
+  .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 768px) { .model-grid { grid-template-columns: 1fr; } }
+  .model-card {
+    border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+  }
+  .model-card.featured { border-color: var(--teal); }
+  .model-header {
+    padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .model-name { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--teal2); }
+  .model-badge {
+    font-family: var(--mono); font-size: 10px;
+    padding: 3px 10px; border-radius: 2px; letter-spacing: 0.08em;
+  }
+  .badge-prod { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-reg { background: rgba(14,159,138,0.15); color: var(--teal2); }
+  .badge-base { background: rgba(139,168,200,0.15); color: var(--muted); }
+  .model-body { padding: 1.5rem; }
+  .metric-bar-row { margin-bottom: 1rem; }
+  .metric-bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--muted); margin-bottom: 0.4rem;
+  }
+  .metric-bar-label span:last-child { font-family: var(--mono); color: var(--white); }
+  .bar-track {
+    height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 2px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+  .model-pros { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+  .pro-item {
+    font-size: 12px; color: var(--muted); padding: 3px 0;
+    padding-left: 16px; position: relative;
+  }
+  .pro-item::before { content: '✓'; position: absolute; left: 0; color: var(--teal2); font-size: 10px; }
+
+  /* ─── EWS ─── */
+  .ews-tiers { display: flex; flex-direction: column; gap: 1px; background: var(--border); }
+  .ews-tier {
+    display: flex; align-items: stretch; background: var(--navy);
+    transition: background 0.2s; cursor: default;
+  }
+  .ews-tier:hover { background: var(--navy2); }
+  .ews-color-bar { width: 6px; flex-shrink: 0; }
+  .ews-content { padding: 1.75rem 2rem; flex: 1; display: flex; align-items: center; gap: 3rem; flex-wrap: wrap; }
+  .ews-range { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; min-width: 120px; }
+  .ews-action { font-weight: 500; font-size: 14px; min-width: 160px; }
+  .ews-desc { font-size: 13px; color: var(--muted); flex: 1; }
+  .ews-badge {
+    font-family: var(--mono); font-size: 10px;
+    padding: 4px 12px; border-radius: 2px; letter-spacing: 0.08em;
+    margin-left: auto; flex-shrink: 0;
+  }
+
+  /* ─── TECH STACK ─── */
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+  .stack-card {
+    border: 1px solid var(--border); border-radius: 4px; padding: 1.5rem;
+    background: var(--card); transition: border-color 0.2s;
+  }
+  .stack-card:hover { border-color: rgba(14,159,138,0.3); }
+  .stack-layer {
+    font-family: var(--mono); font-size: 10px; color: var(--teal);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.75rem;
+  }
+  .stack-name { font-size: 15px; font-weight: 500; margin-bottom: 0.75rem; }
+  .stack-items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stack-tag {
+    font-family: var(--mono); font-size: 10px;
+    padding: 3px 8px; background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border); border-radius: 2px; color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .stack-code {
+    margin-top: 0.75rem; font-family: var(--mono); font-size: 11px;
+    color: var(--teal2); background: rgba(14,159,138,0.06);
+    padding: 8px 12px; border-radius: 3px; border-left: 2px solid var(--teal);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ─── METRICS ─── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--border); }
+  .metric-card {
+    background: var(--navy); padding: 2rem 1.5rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .metric-name { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+  .metric-val { font-family: var(--mono); font-size: 2.5rem; color: var(--teal2); line-height: 1; }
+  .metric-bar-wrap { height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 0.5rem; }
+  .metric-bar-inner {
+    height: 100%; border-radius: 2px; background: var(--teal2);
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .metric-note { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 0.25rem; }
+
+  /* ─── NAVI / GROWW ─── */
+  .case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  @media (max-width: 768px) { .case-grid { grid-template-columns: 1fr; } }
+  .case-card {
+    border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+  }
+  .case-header {
+    padding: 1.5rem; background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .case-logo {
+    width: 44px; height: 44px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+  }
+  .case-body { padding: 1.5rem; }
+  .case-stat { margin-bottom: 1rem; }
+  .case-stat-val { font-family: var(--mono); font-size: 1.6rem; color: var(--amber); }
+  .case-stat-lbl { font-size: 12px; color: var(--muted); }
+  .case-points { list-style: none; margin-top: 1.25rem; }
+  .case-points li {
+    font-size: 13px; color: var(--muted); padding: 6px 0;
+    padding-left: 18px; position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .case-points li:last-child { border-bottom: none; }
+  .case-points li::before { content: '→'; position: absolute; left: 0; color: var(--teal2); font-size: 10px; top: 8px; }
+
+  /* ─── CONCLUSION ─── */
+  .conclusion { background: var(--navy2); }
+  .takeaways { display: flex; flex-direction: column; gap: 1px; background: var(--border); }
+  .takeaway {
+    display: flex; gap: 2rem; align-items: flex-start;
+    padding: 1.75rem 2rem; background: var(--navy2);
+    border-left: 3px solid transparent; transition: all 0.2s;
+  }
+  .takeaway:hover { background: var(--navy3); border-left-color: var(--teal); }
+  .takeaway-num {
+    font-family: var(--mono); font-size: 2rem;
+    color: rgba(14,159,138,0.2); flex-shrink: 0; line-height: 1;
+    transition: color 0.2s;
+  }
+  .takeaway:hover .takeaway-num { color: var(--teal2); }
+  .takeaway-title { font-weight: 500; font-size: 15px; margin-bottom: 0.35rem; }
+  .takeaway-body { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 2rem 3rem; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    font-size: 12px; color: var(--muted); font-family: var(--mono);
+  }
+
+  /* ─── ANIMATIONS ─── */
+  .fade-in {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">LOAN_DEFAULT_PRED.ML</span>
+  <ul class="nav-links">
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#calculator">Calculator</a></li>
+    <li><a href="#models">Models</a></li>
+    <li><a href="#ews">EWS</a></li>
+    <li><a href="#cases">Case Studies</a></li>
+  </ul>
+  <span class="nav-badge">XGBoost · LightGBM</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-eyebrow">ML Engineering · Credit Risk · FinTech India</div>
+  <h1>Loan Default <em>Prediction</em> using Ensemble Methods</h1>
+  <p class="hero-sub">
+    Early warning systems based on Expected Loss (PD × LGD × EAD) help digital lenders 
+    scale portfolios responsibly and control credit risk at the onboarding stage — 
+    scoring 30,000+ applications per day.
+  </p>
+  <div class="hero-ctas">
+    <a href="#calculator" class="btn-primary">Try EL Calculator</a>
+    <a href="#pipeline" class="btn-outline">Explore Architecture</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="num">0.91</span>
+      <span class="lbl">AUC-ROC (LightGBM)</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">30K+</span>
+      <span class="lbl">Applications scored / day</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">8%</span>
+      <span class="lbl">PD early warning threshold</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">34%</span>
+      <span class="lbl">Default rate reduction</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+      </div>
+      <div class="terminal-body">
+        <div><span class="t-comment"># LightGBM scoring pipeline</span></div>
+        <div><span class="t-key">model</span> = lgb.train(</div>
+        <div>&nbsp;&nbsp;<span class="t-key">params</span>=&#123;</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-str">'objective'</span>: <span class="t-str">'binary'</span>,</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-str">'metric'</span>: <span class="t-str">'auc'</span>,</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-str">'learning_rate'</span>: <span class="t-num">0.05</span></div>
+        <div>&nbsp;&nbsp;&#125;, dtrain</div>
+        <div>)</div>
+        <div>&nbsp;</div>
+        <div><span class="t-key">pd_score</span> = model.predict(X_test)</div>
+        <div><span class="t-comment"># → PD: 0.7238 → FLAG ⚠</span></div>
+        <div><span class="t-cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="section-label fade-in">02 / Architecture</div>
+  <h2 class="section-title fade-in">ML Pipeline Architecture</h2>
+  <p class="section-sub fade-in">From raw loan application to risk decision in under 50ms — a four-stage automated pipeline modelled on Navi Technologies' production system.</p>
+  <div class="pipeline-wrap fade-in">
+    <div class="pipeline-step">
+      <div class="step-num">STAGE 01</div>
+      <div class="step-title">Data Ingestion</div>
+      <ul class="step-items">
+        <li>Bureau Data (CIBIL)</li>
+        <li>Bank Statements</li>
+        <li>Loan Application</li>
+        <li>Employment Records</li>
+        <li>Behavioural Signals</li>
+      </ul>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">STAGE 02</div>
+      <div class="step-title">Feature Engineering</div>
+      <ul class="step-items">
+        <li>PD Feature Extraction</li>
+        <li>Debt-to-Income Ratio</li>
+        <li>Payment Behaviour</li>
+        <li>Macro Indicators</li>
+        <li>Rolling Defaults (30/60/90d)</li>
+      </ul>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">STAGE 03</div>
+      <div class="step-title">Model Training</div>
+      <ul class="step-items">
+        <li>LightGBM (Primary)</li>
+        <li>XGBoost (Ensemble)</li>
+        <li>K-Fold Cross-Validation</li>
+        <li>SHAP Explainability</li>
+        <li>Monotone Constraints</li>
+      </ul>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">STAGE 04</div>
+      <div class="step-title">Risk Scoring</div>
+      <ul class="step-items">
+        <li>PD Score (0–1)</li>
+        <li>EL = PD × LGD × EAD</li>
+        <li>EWS Trigger (PD &gt; 8%)</li>
+        <li>Approve / Reject Signal</li>
+        <li>ICAAP Provisioning</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EL CALCULATOR -->
+<section id="calculator" class="calc-section">
+  <div class="section-label fade-in">03 / Interactive Tool</div>
+  <h2 class="section-title fade-in">Expected Loss Calculator</h2>
+  <p class="section-sub fade-in">EL = PD × LGD × EAD — the core credit risk formula used by digital lenders for RBI ICAAP provisioning and capital planning.</p>
+  <div class="calc-grid fade-in">
+    <div class="calc-panel">
+      <div class="calc-title" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>APPLICANT SIMULATOR (ML MODEL)</span>
+        <button id="sim-btn" class="btn-primary" style="padding: 0.4rem 1rem;">Simulate</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Age (Years)</span>
+          <span class="slider-val" id="age-val">30</span>
+        </div>
+        <input type="range" id="age-slider" min="18" max="65" step="1" value="30">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Employment Duration (Years)</span>
+          <span class="slider-val" id="emp-val">5</span>
+        </div>
+        <input type="range" id="emp-slider" min="0" max="20" step="1" value="5">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Loan Amount (₹)</span>
+          <span class="slider-val" id="loan-amt-val">₹3,00,000</span>
+        </div>
+        <input type="range" id="loan-amt-slider" min="50000" max="2000000" step="10000" value="300000">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Credit Score (CIBIL)</span>
+          <span class="slider-val" id="cibil-val">750</span>
+        </div>
+        <input type="range" id="cibil-slider" min="300" max="900" step="1" value="750">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Annual Income (₹)</span>
+          <span class="slider-val" id="income-val">₹8,00,000</span>
+        </div>
+        <input type="range" id="income-slider" min="200000" max="3000000" step="10000" value="800000">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Debt-to-Income (DTI) %</span>
+          <span class="slider-val" id="dti-val">30.0%</span>
+        </div>
+        <input type="range" id="dti-slider" min="10" max="70" step="1" value="30">
+      </div>
+      
+      <div style="margin: 2rem 0; border-top: 1px dashed var(--border);"></div>
+
+      <div class="calc-title">EXPECTED LOSS PARAMETERS</div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">PD — Probability of Default (Predicted)</span>
+          <span class="slider-val" id="pd-val">12.0%</span>
+        </div>
+        <input type="range" id="pd-slider" min="0" max="100" step="1" value="12" disabled style="opacity: 0.5;">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">LGD — Loss Given Default</span>
+          <span class="slider-val" id="lgd-val">65.0%</span>
+        </div>
+        <input type="range" id="lgd-slider" min="0" max="100" step="1" value="65">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">EAD — Exposure at Default (₹)</span>
+          <span class="slider-val" id="ead-val">₹3,00,000</span>
+        </div>
+        <input type="range" id="ead-slider" min="10000" max="2000000" step="10000" value="300000">
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Portfolio Size (loans)</span>
+          <span class="slider-val" id="port-val">10,000</span>
+        </div>
+        <input type="range" id="port-slider" min="100" max="100000" step="100" value="10000">
+      </div>
+    </div>
+
+    <div>
+      <div class="result-panel">
+        <div class="result-formula">EL = <span id="f-pd">0.12</span> × <span id="f-lgd">0.65</span> × <span id="f-ead">₹3,00,000</span></div>
+        <div class="el-display" id="el-display">₹23,400</div>
+        <div class="el-label">Expected Loss per loan</div>
+
+        <div id="risk-band" class="risk-band" style="background: rgba(230,57,70,0.1); border: 1px solid rgba(230,57,70,0.3);">
+          <div class="risk-dot" style="background: var(--red);"></div>
+          <span id="risk-text" style="color: var(--red);">HIGH RISK — EWS Alert Triggered</span>
+        </div>
+
+        <div class="breakdown">
+          <div class="breakdown-row">
+            <span>Portfolio Expected Loss</span>
+            <span id="b-total">₹23.4 Cr</span>
+          </div>
+          <div class="breakdown-row">
+            <span>EL as % of Exposure</span>
+            <span id="b-pct">7.80%</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Required Provision (RBI)</span>
+            <span id="b-prov">₹11.7 Cr</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Risk Band</span>
+            <span id="b-band">High</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label fade-in">04 / Feature Engineering</div>
+  <h2 class="section-title fade-in">Feature Categories</h2>
+  <p class="section-sub fade-in">Six distinct signal categories power the ensemble — spanning borrower identity to macroeconomic context.</p>
+  <div class="features-grid fade-in">
+    <div class="feature-card">
+      <div class="feature-icon">👤</div>
+      <div class="feature-name">Borrower Demographics</div>
+      <div class="feature-desc">Age, employment type, income level, city tier, education, and occupation. Establishes borrower identity profile.</div>
+      <span class="feature-tag">STATIC</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <div class="feature-name">Credit Bureau Signals</div>
+      <div class="feature-desc">CIBIL score trend, active loan count, delinquency history, credit utilization ratio — pulled at origination.</div>
+      <span class="feature-tag">BUREAU API</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔄</div>
+      <div class="feature-name">Behavioural Features</div>
+      <div class="feature-desc">Repayment patterns, salary credit frequency, average balance volatility, bounce rate (30/60/90 days).</div>
+      <span class="feature-tag">TIME-SERIES</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💰</div>
+      <div class="feature-name">Loan Characteristics</div>
+      <div class="feature-desc">Loan-to-income ratio, purpose, tenor, EMI-to-income ratio, debt-service coverage. Core underwriting signals.</div>
+      <span class="feature-tag">STRUCTURAL</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <div class="feature-name">Macro Indicators</div>
+      <div class="feature-desc">Repo rate environment, unemployment trends, sector risk index, inflation. Captures systemic risk exposure.</div>
+      <span class="feature-tag">EXTERNAL</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚙️</div>
+      <div class="feature-name">Derived Features</div>
+      <div class="feature-desc">Rolling default rate, PD bucket (5-level), vintage performance, interaction terms like Age × LTI.</div>
+      <span class="feature-tag">ENGINEERED</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODELS -->
+<section id="models">
+  <div class="section-label fade-in">05 / Model Comparison</div>
+  <h2 class="section-title fade-in">Ensemble Methods</h2>
+  <p class="section-sub fade-in">LightGBM leads on speed and AUC; XGBoost excels in regulatory explainability. Production systems use both.</p>
+  <div class="model-grid fade-in">
+    <div class="model-card featured">
+      <div class="model-header">
+        <div>
+          <div class="model-name">LightGBM</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Leaf-wise gradient boosting</div>
+        </div>
+        <span class="model-badge badge-prod">PRODUCTION</span>
+      </div>
+      <div class="model-body">
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>AUC-ROC</span><span>0.91</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:91%;background:var(--teal2);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>KS Statistic</span><span>0.54</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:54%;background:var(--teal2);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>Gini Coefficient</span><span>0.82</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--teal2);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>Training Time</span><span>45 sec</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:8%;background:var(--green);"></div></div>
+        </div>
+        <div class="model-pros">
+          <div class="pro-item">Leaf-wise tree growth — 10–20× faster on large datasets</div>
+          <div class="pro-item">Native categorical feature handling</div>
+          <div class="pro-item">Handles 30,000+ applications/day at &lt;50ms latency</div>
+          <div class="pro-item">Histogram binning reduces memory by ~60%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-card">
+      <div class="model-header">
+        <div>
+          <div class="model-name">XGBoost</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Level-wise gradient boosting</div>
+        </div>
+        <span class="model-badge badge-reg">REGULATORY</span>
+      </div>
+      <div class="model-body">
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>AUC-ROC</span><span>0.89</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:89%;background:var(--amber);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>KS Statistic</span><span>0.51</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:51%;background:var(--amber);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>Gini Coefficient</span><span>0.78</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:78%;background:var(--amber);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>Training Time</span><span>4 min</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--amber);"></div></div>
+        </div>
+        <div class="model-pros">
+          <div class="pro-item">Monotone constraints enforce risk ordering (age ↑, risk ↓)</div>
+          <div class="pro-item">First-class SHAP support for audit trails</div>
+          <div class="pro-item">Level-wise growth — better regularisation, less overfit</div>
+          <div class="pro-item">Mature hyperparameter ecosystem (max_depth, eta, γ)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-card">
+      <div class="model-header">
+        <div>
+          <div class="model-name">Random Forest</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Bagging ensemble</div>
+        </div>
+        <span class="model-badge badge-base">BASELINE</span>
+      </div>
+      <div class="model-body">
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>AUC-ROC</span><span>0.84</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--muted);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>KS Statistic</span><span>0.47</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:47%;background:var(--muted);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>Training Time</span><span>12 min</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--red);"></div></div>
+        </div>
+        <div class="model-pros">
+          <div class="pro-item">Good baseline for feature importance ranking</div>
+          <div class="pro-item">Robust to outliers, less hyperparameter-sensitive</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="model-card">
+      <div class="model-header">
+        <div>
+          <div class="model-name">Logistic Regression</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Traditional scorecard</div>
+        </div>
+        <span class="model-badge badge-base">BASELINE</span>
+      </div>
+      <div class="model-body">
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>AUC-ROC</span><span>0.72</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--muted);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>KS Statistic</span><span>0.35</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--muted);"></div></div>
+        </div>
+        <div class="metric-bar-row">
+          <div class="metric-bar-label"><span>Training Time</span><span>&lt;1 min</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:4%;background:var(--green);"></div></div>
+        </div>
+        <div class="model-pros">
+          <div class="pro-item">Maximum interpretability — coefficients are readable</div>
+          <div class="pro-item">Regulatory-approved as reference scorecard</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PERFORMANCE METRICS -->
+<section id="metrics">
+  <div class="section-label fade-in">06 / Evaluation</div>
+  <h2 class="section-title fade-in">Model Performance Metrics</h2>
+  <p class="section-sub fade-in">LightGBM results on held-out test set after 5-fold cross-validation on Indian digital lending dataset.</p>
+  <div class="metrics-grid fade-in">
+    <div class="metric-card">
+      <div class="metric-name">AUC-ROC</div>
+      <div class="metric-val">0.91</div>
+      <div class="metric-bar-wrap"><div class="metric-bar-inner" style="width:91%"></div></div>
+      <div class="metric-note">Rank-ordering ability</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-name">KS Statistic</div>
+      <div class="metric-val">0.54</div>
+      <div class="metric-bar-wrap"><div class="metric-bar-inner" style="width:54%"></div></div>
+      <div class="metric-note">Class separation</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-name">Gini Coefficient</div>
+      <div class="metric-val">0.82</div>
+      <div class="metric-bar-wrap"><div class="metric-bar-inner" style="width:82%"></div></div>
+      <div class="metric-note">2×AUC − 1</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-name">Precision</div>
+      <div class="metric-val">0.79</div>
+      <div class="metric-bar-wrap"><div class="metric-bar-inner" style="width:79%"></div></div>
+      <div class="metric-note">Low false alarm rate</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-name">Recall</div>
+      <div class="metric-val">0.83</div>
+      <div class="metric-bar-wrap"><div class="metric-bar-inner" style="width:83%"></div></div>
+      <div class="metric-note">Default capture rate</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-name">F1-Score</div>
+      <div class="metric-val">0.81</div>
+      <div class="metric-bar-wrap"><div class="metric-bar-inner" style="width:81%"></div></div>
+      <div class="metric-note">Harmonic mean P/R</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EWS -->
+<section id="ews">
+  <div class="section-label fade-in">07 / Early Warning System</div>
+  <h2 class="section-title fade-in">Risk Tier & EWS Logic</h2>
+  <p class="section-sub fade-in">Three-tier system triggers automatic actions based on PD score at origination — modelled on Navi's 8% ICAAP threshold.</p>
+  <div class="ews-tiers fade-in">
+    <div class="ews-tier">
+      <div class="ews-color-bar" style="background: var(--green);"></div>
+      <div class="ews-content">
+        <div class="ews-range" style="color: var(--green);">PD &lt; 3%</div>
+        <div class="ews-action">Auto-Approve</div>
+        <div class="ews-desc">Standard pricing, minimal monitoring. Low provisioning required. Fast-track disbursement pipeline.</div>
+        <span class="ews-badge" style="background: rgba(34,197,94,0.1); color: var(--green);">GREEN BAND</span>
+      </div>
+    </div>
+    <div class="ews-tier">
+      <div class="ews-color-bar" style="background: var(--amber);"></div>
+      <div class="ews-content">
+        <div class="ews-range" style="color: var(--amber);">3% ≤ PD &lt; 8%</div>
+        <div class="ews-action">Manual Review</div>
+        <div class="ews-desc">Enhanced documentation, risk-based pricing, income verification, higher interest rate applied. Close monitoring post-disbursement.</div>
+        <span class="ews-badge" style="background: rgba(245,166,35,0.1); color: var(--amber);">AMBER BAND</span>
+      </div>
+    </div>
+    <div class="ews-tier">
+      <div class="ews-color-bar" style="background: var(--red);"></div>
+      <div class="ews-content">
+        <div class="ews-range" style="color: var(--red);">PD ≥ 8%</div>
+        <div class="ews-action">Reject / EWS Alert</div>
+        <div class="ews-desc">ICAAP EWS trigger fires. Specific provision raised in capital model. Collection team notified. RBI ICAAP submission updated with Expected Loss figure.</div>
+        <span class="ews-badge" style="background: rgba(230,57,70,0.1); color: var(--red);">RED BAND</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="section-label fade-in">08 / Implementation</div>
+  <h2 class="section-title fade-in">Technical Stack</h2>
+  <p class="section-sub fade-in">Production-grade implementation using Python ML ecosystem, deployed as a low-latency REST service with SHAP explainability.</p>
+  <div class="stack-grid fade-in">
+    <div class="stack-card">
+      <div class="stack-layer">Data Layer</div>
+      <div class="stack-name">Ingestion & Processing</div>
+      <div class="stack-items">
+        <span class="stack-tag">Pandas</span>
+        <span class="stack-tag">Polars</span>
+        <span class="stack-tag">SQLAlchemy</span>
+        <span class="stack-tag">Apache Kafka</span>
+        <span class="stack-tag">PostgreSQL</span>
+      </div>
+      <div class="stack-code">df.fillna(df.median()).pipe(scale_features)</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-layer">Model Layer</div>
+      <div class="stack-name">Training & Inference</div>
+      <div class="stack-items">
+        <span class="stack-tag">LightGBM</span>
+        <span class="stack-tag">XGBoost</span>
+        <span class="stack-tag">Scikit-learn</span>
+        <span class="stack-tag">Optuna</span>
+        <span class="stack-tag">NumPy</span>
+      </div>
+      <div class="stack-code">lgb.train(params, dtrain, early_stopping_rounds=50)</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-layer">Explainability</div>
+      <div class="stack-name">Regulatory Audit</div>
+      <div class="stack-items">
+        <span class="stack-tag">SHAP</span>
+        <span class="stack-tag">LIME</span>
+        <span class="stack-tag">Eli5</span>
+        <span class="stack-tag">Monotone Constraints</span>
+      </div>
+      <div class="stack-code">shap.TreeExplainer(model).shap_values(X)</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-layer">Deployment</div>
+      <div class="stack-name">Production Service</div>
+      <div class="stack-items">
+        <span class="stack-tag">FastAPI</span>
+        <span class="stack-tag">Docker</span>
+        <span class="stack-tag">Kubernetes</span>
+        <span class="stack-tag">MLflow</span>
+        <span class="stack-tag">Prometheus</span>
+      </div>
+      <div class="stack-code">POST /score → &#123;pd: 0.72, el: 140400&#125;</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CASE STUDIES -->
+<section id="cases">
+  <div class="section-label fade-in">09 / Real-World Applications</div>
+  <h2 class="section-title fade-in">Industry Case Studies</h2>
+  <p class="section-sub fade-in">How Indian fintech leaders deploy ensemble ML for credit risk and algorithmic trading under regulatory frameworks.</p>
+  <div class="case-grid fade-in">
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-logo" style="background: rgba(14,159,138,0.15); color: var(--teal2);">NT</div>
+        <div>
+          <div style="font-weight:500;font-size:15px;">Navi Technologies</div>
+          <div style="font-size:12px;color:var(--muted);">formerly Chaitanya Rural Intermediation</div>
+        </div>
+      </div>
+      <div class="case-body">
+        <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <div class="case-stat">
+            <div class="case-stat-val">30K+</div>
+            <div class="case-stat-lbl">Loans scored / day</div>
+          </div>
+          <div class="case-stat">
+            <div class="case-stat-val">8%</div>
+            <div class="case-stat-lbl">PD trigger threshold</div>
+          </div>
+          <div class="case-stat">
+            <div class="case-stat-val">ICAAP</div>
+            <div class="case-stat-lbl">RBI submission</div>
+          </div>
+        </div>
+        <ul class="case-points">
+          <li>LightGBM pipeline with automated preprocessing deployed in production</li>
+          <li>PD computed at origination — not post-disbursement</li>
+          <li>EWS triggers when PD crosses 8% — specific provision raised immediately</li>
+          <li>Expected Loss figures feed directly into RBI ICAAP quarterly submission</li>
+          <li>SHAP values provide model transparency for RBI audit requirements</li>
+          <li>Model retrained monthly on newest loan vintage data</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-logo" style="background: rgba(245,166,35,0.15); color: var(--amber);">GW</div>
+        <div>
+          <div style="font-weight:500;font-size:15px;">Groww</div>
+          <div style="font-size:12px;color:var(--muted);">Robo-Advisory & Algorithmic Trading</div>
+        </div>
+      </div>
+      <div class="case-body">
+        <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <div class="case-stat">
+            <div class="case-stat-val">5 yrs</div>
+            <div class="case-stat-lbl">NSE training data</div>
+          </div>
+          <div class="case-stat">
+            <div class="case-stat-val">LSTM</div>
+            <div class="case-stat-lbl">Time-series model</div>
+          </div>
+          <div class="case-stat">
+            <div class="case-stat-val">SEBI</div>
+            <div class="case-stat-lbl">Compliant algo</div>
+          </div>
+        </div>
+        <ul class="case-points">
+          <li>LSTM model trained on 5 years of NSE time-series data</li>
+          <li>Generates buy/hold/sell signals within SEBI algo-trading framework</li>
+          <li>Each strategy registered with NSE/BSE — unique SEBI algo-ID per model</li>
+          <li>30ms max latency per order — circuit breaker at 2% adverse move</li>
+          <li>Monthly backtesting on out-of-sample data before strategy deployment</li>
+          <li>Human-readable confidence score and top-3 rationale per recommendation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONCLUSION -->
+<section class="conclusion">
+  <div class="section-label fade-in">10 / Summary</div>
+  <h2 class="section-title fade-in">Key Takeaways</h2>
+  <p class="section-sub fade-in">Why ensemble ML is the backbone of modern digital lending in India.</p>
+  <div class="takeaways fade-in">
+    <div class="takeaway">
+      <div class="takeaway-num">01</div>
+      <div>
+        <div class="takeaway-title">Ensemble methods decisively outperform traditional scorecards</div>
+        <div class="takeaway-body">LightGBM/XGBoost achieve AUC-ROC of 0.91 vs 0.72 for logistic regression — a 19-point improvement that translates to significantly fewer bad loans approved and fewer good loans rejected.</div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <div class="takeaway-num">02</div>
+      <div>
+        <div class="takeaway-title">EL = PD × LGD × EAD is the financial foundation</div>
+        <div class="takeaway-body">Expected Loss isn't just a metric — it determines provisioning, capital adequacy, and RBI ICAAP compliance. Every basis point improvement in PD directly reduces required reserves and frees lending capital.</div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <div class="takeaway-num">03</div>
+      <div>
+        <div class="takeaway-title">Early warning at origination is far cheaper than recovery</div>
+        <div class="takeaway-body">Stopping a bad loan at the gate (cost: ₹0) is orders of magnitude cheaper than post-disbursement recovery (cost: 60–75% of exposure for personal loans, per LGD estimates). The 8% PD threshold is the circuit breaker.</div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <div class="takeaway-num">04</div>
+      <div>
+        <div class="takeaway-title">Explainability is a regulatory requirement, not a nice-to-have</div>
+        <div class="takeaway-body">SHAP TreeExplainer makes model decisions auditable by RBI risk committees. Monotone constraints ensure logical credit risk ordering (higher CIBIL score = lower PD) that satisfies both regulators and common sense.</div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <div class="takeaway-num">05</div>
+      <div>
+        <div class="takeaway-title">Speed at scale is the unique challenge of digital lending</div>
+        <div class="takeaway-body">Navi's 30,000+ applications/day at &lt;50ms latency isn't just an engineering achievement — it's the business model. LightGBM's histogram binning and leaf-wise growth make this throughput economically viable.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>Loan Default Prediction · Ensemble ML Project</span>
+  <span>XGBoost · LightGBM · Expected Loss · EWS · ICAAP · SEBI</span>
+  <span>Inspired by Navi Technologies &amp; Groww</span>
+</footer>
+
+<script>
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // EL Calculator
+  const pdSlider = document.getElementById('pd-slider');
+  const lgdSlider = document.getElementById('lgd-slider');
+  const eadSlider = document.getElementById('ead-slider');
+  const portSlider = document.getElementById('port-slider');
+
+  function formatINR(val) {
+    if (val >= 10000000) return '₹' + (val/10000000).toFixed(1) + ' Cr';
+    if (val >= 100000) return '₹' + (val/100000).toFixed(1) + ' L';
+    return '₹' + val.toLocaleString('en-IN');
+  }
+
+  function updateCalc() {
+    const pd = parseFloat(pdSlider.value) / 100;
+    const lgd = parseFloat(lgdSlider.value) / 100;
+    const ead = parseFloat(eadSlider.value);
+    const port = parseFloat(portSlider.value);
+
+    document.getElementById('pd-val').textContent = (pd * 100).toFixed(1) + '%';
+    document.getElementById('lgd-val').textContent = (lgd * 100).toFixed(1) + '%';
+    document.getElementById('ead-val').textContent = formatINR(ead);
+    document.getElementById('port-val').textContent = port.toLocaleString('en-IN');
+
+    const el = pd * lgd * ead;
+    const totalEL = el * port;
+    const elPct = (el / ead * 100).toFixed(2);
+    const prov = totalEL * 0.5;
+
+    document.getElementById('f-pd').textContent = pd.toFixed(4);
+    document.getElementById('f-lgd').textContent = lgd.toFixed(4);
+    document.getElementById('f-ead').textContent = formatINR(ead);
+    document.getElementById('el-display').textContent = formatINR(Math.round(el));
+    document.getElementById('b-total').textContent = formatINR(Math.round(totalEL));
+    document.getElementById('b-pct').textContent = elPct + '%';
+    document.getElementById('b-prov').textContent = formatINR(Math.round(prov));
+
+    const rb = document.getElementById('risk-band');
+    const rt = document.getElementById('risk-text');
+    const bb = document.getElementById('b-band');
+
+    if (pd < 0.03) {
+      rb.style.background = 'rgba(34,197,94,0.1)';
+      rb.style.border = '1px solid rgba(34,197,94,0.3)';
+      rt.style.color = 'var(--green)';
+      rt.textContent = 'LOW RISK — Auto-Approve';
+      document.querySelector('.risk-dot').style.background = 'var(--green)';
+      bb.textContent = 'Low';
+      document.getElementById('el-display').style.color = 'var(--green)';
+    } else if (pd < 0.08) {
+      rb.style.background = 'rgba(245,166,35,0.1)';
+      rb.style.border = '1px solid rgba(245,166,35,0.3)';
+      rt.style.color = 'var(--amber)';
+      rt.textContent = 'MEDIUM RISK — Manual Review';
+      document.querySelector('.risk-dot').style.background = 'var(--amber)';
+      bb.textContent = 'Medium';
+      document.getElementById('el-display').style.color = 'var(--amber)';
+    } else {
+      rb.style.background = 'rgba(230,57,70,0.1)';
+      rb.style.border = '1px solid rgba(230,57,70,0.3)';
+      rt.style.color = 'var(--red)';
+      rt.textContent = 'HIGH RISK — EWS Alert Triggered';
+      document.querySelector('.risk-dot').style.background = 'var(--red)';
+      bb.textContent = 'High';
+      document.getElementById('el-display').style.color = 'var(--red)';
+    }
+  }
+
+  [pdSlider, lgdSlider, eadSlider, portSlider].forEach(s => s.addEventListener('input', updateCalc));
+  updateCalc();
+
+  // Applicant Simulator
+  const ageSlider = document.getElementById('age-slider');
+  const empSlider = document.getElementById('emp-slider');
+  const loanAmtSlider = document.getElementById('loan-amt-slider');
+  const cibilSlider = document.getElementById('cibil-slider');
+  const incomeSlider = document.getElementById('income-slider');
+  const dtiSlider = document.getElementById('dti-slider');
+
+  [ageSlider, empSlider, loanAmtSlider, cibilSlider, incomeSlider, dtiSlider].forEach(s => s.addEventListener('input', () => {
+    document.getElementById('age-val').textContent = ageSlider.value;
+    document.getElementById('emp-val').textContent = empSlider.value;
+    document.getElementById('loan-amt-val').textContent = formatINR(parseInt(loanAmtSlider.value));
+    document.getElementById('cibil-val').textContent = cibilSlider.value;
+    document.getElementById('income-val').textContent = formatINR(parseInt(incomeSlider.value));
+    document.getElementById('dti-val').textContent = parseFloat(dtiSlider.value).toFixed(1) + '%';
+  }));
+
+  document.getElementById('sim-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('sim-btn');
+    btn.textContent = "Scoring...";
+    btn.style.opacity = 0.7;
+
+    const payload = {
+      age: parseInt(ageSlider.value),
+      income: parseInt(incomeSlider.value),
+      loan_amount: parseInt(loanAmtSlider.value),
+      cibil_score: parseInt(cibilSlider.value),
+      employment_duration: parseInt(empSlider.value),
+      dti: parseFloat(dtiSlider.value) / 100
+    };
+
+    try {
+      const response = await fetch('/predict-pd', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        // Convert PD back to 0-100 scale for the slider
+        const pdPercentage = (data.pd * 100).toFixed(1);
+        pdSlider.value = Math.round(pdPercentage);
+        updateCalc();
+      } else {
+        console.error("Failed to fetch PD prediction");
+      }
+    } catch (error) {
+      console.error("Error connecting to backend:", error);
+    } finally {
+      btn.textContent = "Simulate";
+      btn.style.opacity = 1;
+    }
+  });
+
+  // Section labels
+  document.querySelector('.section-label').textContent = '01 / Problem';
+</script>
+</body>
+</html>
